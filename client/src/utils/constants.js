@@ -23,4 +23,4 @@ export const SORT_OPTIONS = [
   { value: 'status', label: 'Status' },
 ];
 
-export const MAX_RESUME_SIZE = 5 * 1024 * 1024; // 5 MB
+export const MAX_RESUME_SIZE = 4 * 1024 * 1024; // 4 MB (Vercel limits request bodies to 4.5 MB)

@@ -111,9 +111,11 @@ WPMiniProject/
 │   │   ├── services/api.js     All Axios API calls
 │   │   ├── utils/              constants, Zod schemas, date formatting, CSV export
 │   │   ├── App.jsx, main.jsx, index.css (design system)
-│   ├── vercel.json             SPA fallback + API rewrite for Vercel
 │   └── .env.example
+├── api/index.js                Vercel serverless entry point (wraps server/app.js)
 ├── server/                     Express backend
+│   ├── app.js                  Express app: middleware + routes (no listen)
+│   ├── server.js               Starts the app as a normal Node server (local / Render)
 │   ├── config/                 env.js (loads .env), db.js (MongoDB connection)
 │   ├── models/                 User, Application, Resume, Interview
 │   ├── validators/schemas.js   Server-side Zod schemas
@@ -124,6 +126,7 @@ WPMiniProject/
 │   ├── scripts/seed.js         Demo data
 │   ├── uploads/                Local PDF storage (git-ignored)
 │   └── .env.example
+├── vercel.json                 Vercel build settings and rewrites
 ├── render.yaml                 Render deployment blueprint
 └── package.json                Root scripts (run both apps together)
 ```
@@ -167,7 +170,7 @@ All forms use **React Hook Form + Zod** in the browser (`client/src/utils/valida
 | --- | --- | --- | --- |
 | 1 | **Registration** (`Register.jsx`) | Name, Email, Password, Confirm password | Name required (2–60 chars); valid email; password ≥ 8 chars; confirm must match; server rejects duplicate emails (409) |
 | 2 | **Job application** (`ApplicationForm.jsx`) | Company*, Job title*, Job type*, Status*, Date applied*, Work arrangement, Location, Salary, Job URL, Resume, Recruiter name/email, Job description, Notes, Follow-up date | Required fields; job type/status/work arrangement must be valid enum values; valid dates; URL must be `http(s)://…` if given; recruiter email format if given; length limits; server checks the resume belongs to the user |
-| 3 | **Resume upload** (`ResumeForm.jsx`) | Resume name*, Version label*, PDF file*, Description, Skills targeted, Date created | Name & version required; file required when creating; **PDF only** (type + extension), **max 5 MB**; server re-checks type, size (Multer limit) and the real file signature (`%PDF-`) |
+| 3 | **Resume upload** (`ResumeForm.jsx`) | Resume name*, Version label*, PDF file*, Description, Skills targeted, Date created | Name & version required; file required when creating; **PDF only** (type + extension), **max 4 MB** (Vercel caps request bodies at 4.5 MB); server re-checks type, size (Multer limit) and the real file signature (`%PDF-`) |
 | 4 | **Interview** (`InterviewForm.jsx`) | Related application*, Date*, Time, Type*, Interviewer, Meeting link/location, Preparation notes, Result | Application required and must belong to the user; valid date; time `HH:mm`; type/result valid enums |
 | + | Login, Profile (Settings) | Email/password; name/email | Required + email format |
 
@@ -286,35 +289,61 @@ npm run build
 
 ## 12. Deployment
 
-> The project has not been deployed from this environment. The steps below are what you need to perform with your own accounts.
+### Option A — Vercel (frontend + API in one project, recommended)
 
-### Option A — single Render web service (simplest, recommended)
-Express serves both the API and the built React app from one URL, so there are no CORS or cross-site cookie issues.
+On Vercel the React build is served from Vercel's CDN, and the Express app runs as a **serverless function** (`api/index.js`) that handles every `/api/*` request. Both live on the same domain, so the login cookie works without any CORS setup.
 
-1. Push the project to a GitHub repository.
-2. Create a MongoDB Atlas cluster and copy its connection string (allow access from `0.0.0.0/0`).
-3. On https://render.com → **New → Blueprint**, pick the repository (it reads `render.yaml`), **or** create a **Web Service** manually with:
-   - Build command: `npm run build`
-   - Start command: `npm start`
-   - Health check path: `/api/health`
-4. Set environment variables: `NODE_ENV=production`, `MONGODB_URI=<Atlas string>`, `SESSION_SECRET=<random string>`, `STORAGE_DRIVER=gridfs`, `COOKIE_SAMESITE=lax`, `CLIENT_URL=https://<your-service>.onrender.com`.
-5. Deploy, then open `https://<your-service>.onrender.com/api/health` — it should return `"status":"ok"`.
-6. (Optional) seed demo data from your machine by temporarily pointing `server/.env` `MONGODB_URI` at Atlas and running `npm run seed`.
+```
+ Browser ──▶ https://<project>.vercel.app
+               ├── /assets, /, /applications …  → client/dist (static, SPA fallback to index.html)
+               └── /api/*                       → api/index.js → server/app.js (Express) → MongoDB Atlas
+```
 
-### Option B — Vercel (frontend) + Render (backend)
-1. Deploy the backend on Render as above (build command `npm install --prefix server`, start command `npm start`). Set `CLIENT_URL=https://<your-app>.vercel.app`.
-2. In `client/vercel.json`, replace `YOUR-RENDER-SERVICE` with your Render service name. This rewrite makes the browser call `/api` on the Vercel domain, so the login cookie stays first-party (`COOKIE_SAMESITE=lax`). The second rewrite sends every other route to `index.html` (SPA fallback).
-3. On Vercel, import the repository, set **Root Directory** to `client`, framework **Vite** (build `npm run build`, output `dist`). Leave `VITE_API_URL` unset (defaults to `/api`).
-4. If you prefer calling the Render URL directly instead of the rewrite, set `VITE_API_URL=https://<service>.onrender.com/api` on Vercel and `COOKIE_SAMESITE=none` on Render. Note that some browsers (e.g. Safari) block such third-party cookies, which is why the rewrite is preferred.
+Files involved: `vercel.json` (build settings and rewrites), `api/index.js` (serverless entry point that reuses the MongoDB connection), `server/app.js` (the Express app shared with `server/server.js`).
 
-Note: Render's free tier sleeps after inactivity, so the first request can take ~30–60 seconds.
+**1. Create the database (MongoDB Atlas, free)**
+1. Sign up at https://www.mongodb.com/cloud/atlas and create a free **M0** cluster.
+2. *Database Access* → add a database user with a password.
+3. *Network Access* → **Allow access from anywhere** (`0.0.0.0/0`). Vercel's servers have no fixed IP addresses, so this is required.
+4. *Connect → Drivers* → copy the connection string and add a database name, e.g.
+   `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/mono?retryWrites=true&w=majority`
+
+**2. Import the project on Vercel**
+1. Sign in at https://vercel.com with GitHub and choose **Add New → Project**, then import this repository.
+2. Keep **Root Directory** as the repository root (`./`). Framework preset: **Other**. The build, install and output settings are read from `vercel.json` — leave them unchanged.
+3. Add these **Environment Variables**:
+
+| Name | Value |
+| --- | --- |
+| `MONGODB_URI` | your Atlas connection string |
+| `SESSION_SECRET` | a long random string (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`) |
+| `STORAGE_DRIVER` | `gridfs` |
+| `CLIENT_URL` | `https://<project>.vercel.app` (your production URL) |
+
+4. Click **Deploy**. When it finishes, open `https://<project>.vercel.app/api/health` — it should return `"status":"ok","database":"connected"` — then open the site, register and use it.
+
+**3. (Optional) demo data on the live database** — temporarily set `MONGODB_URI` in `server/.env` to the Atlas string and run `npm run seed` (creates `demo@mono.test` / `demo12345`), then switch it back.
+
+**Vercel limits to know**
+- Request bodies are capped at **4.5 MB**, so resume uploads are limited to **4 MB**.
+- Functions have no persistent disk: resume PDFs are always stored in MongoDB **GridFS** on Vercel (forced automatically when the `VERCEL` environment variable is present).
+- The first request after a period of inactivity may take a second or two while the function starts and connects to MongoDB.
+- Every push to the `main` branch on GitHub triggers a new production deployment automatically.
+
+### Option B — single Render web service
+Express serves both the API and the built React app from one long-running server.
+
+1. Create a MongoDB Atlas cluster as above.
+2. On https://render.com → **New → Blueprint**, pick the repository (it reads `render.yaml`), **or** create a **Web Service** manually with build command `npm run build`, start command `npm start` and health check path `/api/health`.
+3. Set environment variables: `NODE_ENV=production`, `MONGODB_URI`, `SESSION_SECRET`, `STORAGE_DRIVER=gridfs`, `COOKIE_SAMESITE=lax`, `CLIENT_URL=https://<your-service>.onrender.com`.
+4. Deploy and check `https://<your-service>.onrender.com/api/health`. Render's free tier sleeps after inactivity, so the first request can take 30–60 seconds.
 
 ## 13. Testing performed
 
 - Production build of the client (`vite build`) succeeds.
 - API tested with curl: health check, register/login/logout, validation errors on every form, invalid / missing ids, CRUD for all resources, filtering and sorting, dashboard stats.
 - Security: users cannot read, download, delete or link another user's records (returns 404/400); tampered cookies are rejected; passwords are stored only as bcrypt hashes.
-- Uploads: non-PDF types, text files renamed to `.pdf`, files over 5 MB and missing files are rejected by the server; path-traversal file names are ignored (files are stored under random UUIDs); both `local` and `gridfs` drivers tested (upload → download → delete).
+- Uploads: non-PDF types, text files renamed to `.pdf`, files over the size limit and missing files are rejected by the server; path-traversal file names are ignored (files are stored under random UUIDs); both `local` and `gridfs` drivers tested (upload → download → delete).
 - Relationships: deleting a resume unlinks it from applications; deleting an application deletes its interviews.
 - UI tested in the browser: all forms (valid and invalid input), modals, toasts, dashboard updates without refresh, resume linking, interview scheduling, search/filter, mobile drawer and card layouts.
 

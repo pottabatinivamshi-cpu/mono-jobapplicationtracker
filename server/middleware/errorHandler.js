@@ -19,7 +19,7 @@ export function errorHandler(err, req, res, next) {
     errors = err.errors;
   } else if (err instanceof multer.MulterError) {
     status = 400;
-    message = err.code === 'LIMIT_FILE_SIZE' ? 'The file is too large. Maximum size is 5 MB.' : err.message;
+    message = err.code === 'LIMIT_FILE_SIZE' ? 'The file is too large. Maximum size is 4 MB.' : err.message;
     errors = { file: message };
   } else if (err instanceof mongoose.Error.ValidationError) {
     status = 400;

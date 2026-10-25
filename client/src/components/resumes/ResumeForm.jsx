@@ -66,7 +66,7 @@ export default function ResumeForm({ open, onClose, resume, onSaved }) {
       open={open}
       onClose={isSubmitting ? undefined : onClose}
       title={isEdit ? 'Edit resume' : 'Upload resume'}
-      description={isEdit ? `${resume.name} — ${resume.version}` : 'Add a new resume version as a PDF (max 5 MB).'}
+      description={isEdit ? `${resume.name} — ${resume.version}` : 'Add a new resume version as a PDF (max 4 MB).'}
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <fieldset className="modal-body-mono" disabled={isSubmitting}>
@@ -94,7 +94,7 @@ export default function ResumeForm({ open, onClose, resume, onSaved }) {
                   <span className="dropzone-text">
                     <strong>{isEdit ? 'Replace PDF (optional)' : 'Choose a PDF or drag it here'}</strong>
                     <span>
-                      {isEdit ? `Current file: ${resume.originalFilename}` : 'PDF only, up to 5 MB'}
+                      {isEdit ? `Current file: ${resume.originalFilename}` : 'PDF only, up to 4 MB'}
                     </span>
                   </span>
                 )}

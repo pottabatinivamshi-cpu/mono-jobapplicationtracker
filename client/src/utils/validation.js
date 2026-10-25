@@ -106,7 +106,7 @@ export function makeResumeSchema({ isEdit }) {
         const file = files?.[0];
         return !file || file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
       }, 'Only PDF files are allowed')
-      .refine((files) => !files?.[0] || files[0].size <= MAX_RESUME_SIZE, 'The file must be 5 MB or smaller'),
+      .refine((files) => !files?.[0] || files[0].size <= MAX_RESUME_SIZE, 'The file must be 4 MB or smaller'),
   });
 }
 

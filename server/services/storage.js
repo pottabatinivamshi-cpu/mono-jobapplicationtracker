@@ -9,7 +9,9 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 
-export const activeDriver = () => (process.env.STORAGE_DRIVER === 'gridfs' ? 'gridfs' : 'local');
+// Vercel functions have no persistent disk, so GridFS is always used there.
+export const activeDriver = () =>
+  process.env.STORAGE_DRIVER === 'gridfs' || process.env.VERCEL ? 'gridfs' : 'local';
 
 function uploadDir() {
   return path.resolve(import.meta.dirname, '..', process.env.UPLOAD_DIR || 'uploads');

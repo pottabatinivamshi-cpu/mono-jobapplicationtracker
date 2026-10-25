@@ -23,6 +23,6 @@ export const INTERVIEW_TYPES = ['HR', 'Technical', 'Behavioral', 'Phone', 'Video
 
 export const INTERVIEW_RESULTS = ['Pending', 'Passed', 'Failed', 'Rescheduled'];
 
-export const MAX_RESUME_SIZE = 5 * 1024 * 1024; // 5 MB
+export const MAX_RESUME_SIZE = 4 * 1024 * 1024; // 4 MB (Vercel limits request bodies to 4.5 MB)
 
 export const AUTH_COOKIE = 'mono_token';
