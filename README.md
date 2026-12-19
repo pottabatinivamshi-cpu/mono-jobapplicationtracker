@@ -1,7 +1,7 @@
 # MONO — Job Application Tracker
 
 <p align="center">
-  <img src="docs/assets/mono-hero.svg" alt="MONO — Your career, organized. Track applications, manage resume versions, and prepare for interviews." width="100%">
+  <img src="docs/assets/mono-hero-minimal.svg" alt="MONO — Your career, organized. Track applications, manage resume versions, and prepare for interviews." width="100%">
 </p>
 
 <p align="center">
