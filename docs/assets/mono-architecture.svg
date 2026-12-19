@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="410" viewBox="0 0 1120 410" role="img" aria-labelledby="title"><title id="title">MONO request flow and storage architecture</title>
+<rect width="1120" height="410" rx="22" fill="#191c1e"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="40" y="45" fill="#fafafa" font-size="25" font-weight="700">Application architecture</text><text x="40" y="72" fill="#b6bfbd" font-size="15">Same-origin API in development and Vercel deployments</text>
+<g fill="#292e31" stroke="#59605f"><rect x="40" y="104" width="259" height="145" rx="14"/><rect x="397" y="104" width="325" height="145" rx="14"/><rect x="822" y="104" width="258" height="145" rx="14"/></g>
+<g font-size="12" font-weight="700" letter-spacing="1.2">
+<text x="60" y="130" fill="#94d8e9">BROWSER</text><text x="417" y="130" fill="#e7d19b">API LAYER</text><text x="842" y="130" fill="#a9d7b0">DATA LAYER</text></g>
+<g font-size="23" font-weight="700" fill="#fafafa"><text x="60" y="161">React + Vite</text><text x="417" y="161">Express + Node.js</text><text x="842" y="161">MongoDB</text></g>
+<g font-size="16" fill="#ccd1d0"><text x="60" y="190">Pages · Axios · forms</text><text x="60" y="217">React Hook Form + Zod</text><text x="417" y="190">JWT cookie · Zod validation</text><text x="417" y="217">Routes · controllers · ownership</text><text x="842" y="190">Mongoose models</text><text x="842" y="217">User-scoped records</text></g>
+<g stroke="#a6b0ad" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M309 166h77m-7-6 7 6-7 6M386 188h-77m7-6-7 6 7 6M732 175h79m-7-6 7 6-7 6M559 249v40m-6-7 6 7 6-7M722 337h229v-79m-6 7 6-7 6 7"/></g>
+<g font-size="13" fill="#bfc7c4" text-anchor="middle"><text x="348" y="151">Requests</text><text x="348" y="209">JSON / cookie</text><text x="772" y="159">Queries</text></g>
+<rect x="397" y="290" width="325" height="91" rx="14" fill="#303635" stroke="#727d76"/>
+<text x="417" y="317" fill="#d8e4d8" font-size="13" font-weight="700" letter-spacing=".8">RESUME STORAGE SERVICE</text><text x="417" y="344" fill="#fff" font-size="19" font-weight="700">Local disk or GridFS</text><text x="417" y="366" fill="#c4cdc7" font-size="14">PDF uploads · stream downloads</text>
+<text x="811" y="301" fill="#bfc7c4" font-size="13">GridFS</text><text x="811" y="319" fill="#bfc7c4" font-size="13">hosted option</text>
+</g></svg>
