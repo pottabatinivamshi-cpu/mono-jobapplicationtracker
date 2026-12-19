@@ -5,6 +5,12 @@
 </p>
 
 <p align="center">
+  <a href="https://mono-jobapplicationtracker.vercel.app"><img src="docs/assets/mono-link-website.svg" alt="Website: mono-jobapplicationtracker.vercel.app"></a>
+  <a href="#deployment--security"><img src="docs/assets/mono-link-hosting.svg" alt="Hosting: Vercel"></a>
+  <a href="#quick-start"><img src="docs/assets/mono-link-setup.svg" alt="Setup: Quick start"></a>
+</p>
+
+<p align="center">
   <a href="#purpose"><strong>Purpose</strong></a> &nbsp;·&nbsp;
   <a href="#example"><strong>Example</strong></a> &nbsp;·&nbsp;
   <a href="#features"><strong>Features</strong></a> &nbsp;·&nbsp;
